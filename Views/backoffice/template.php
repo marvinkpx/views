@@ -1,0 +1,157 @@
+<html>
+<head>
+    <?php 
+		$pengaturan = $model->getSpecificData('pengaturan', array('id' => 1));
+		$session=session();
+    ?>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Content Management System</title>
+    <link rel="stylesheet" type="text/css" href="<?php echo base_url('public/css/bootstrap.css'); ?>">
+    <link rel="stylesheet" type="text/css" href="<?php echo base_url('public/css/font-awesome.css');?>">
+    <link rel="shortcut icon" type="image/png" href="<?php echo base_url('public/images/'.$pengaturan->favicon); ?>">
+    <link rel="stylesheet" type="text/css" href="<?php echo base_url('public/css/bootstrap-datetimepicker.min.css'); ?>">
+    <link rel="stylesheet" type="text/css" href="<?php echo base_url('public/css/dashboard.css'); ?>">
+    <link rel="stylesheet" type="text/css" href="<?php echo base_url('public/css/alertify.css'); ?>">
+    <link rel="stylesheet" type="text/css" href="<?php echo base_url('public/css/themes/default.css'); ?>">
+    <link rel="stylesheet" type="text/css" href="<?php echo base_url('public/css/nestle.css'); ?>">
+    <style>
+        .table tbody tr td {
+            vertical-align: middle;
+        }
+        .navbar-default .navbar-toggle .icon-bar {
+            background-color: #fff;
+        }
+        @media (max-width: 767px){
+            .navbar-default .navbar-nav .open .dropdown-menu > li > a {
+                color: #fff;
+            }
+        }
+    </style>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="<?php echo base_url('public/js/bootstrap.js'); ?>"></script>
+    <script src="<?php echo base_url('public/js/bootstrap-datetimepicker.min.js'); ?>"></script>
+    <script src="<?php echo base_url('public/ckeditor/ckeditor.js'); ?>"></script>
+    <script src="<?php echo base_url('public/js/alertify.js'); ?>"></script>
+    <script src="<?php echo base_url('public/js/alertConfirm.js'); ?>"></script>
+    <script src="<?php echo base_url('public/js/jquery.slimscroll.js'); ?>"></script>
+    <script src="<?php echo base_url('public/js/jquery.nestable.js'); ?>"></script>
+    <script src="<?php echo base_url('public/js/navmenu.js'); ?>"></script>
+</head>
+<body>
+    <nav class="navbar navbar-default">
+        <div class="container">
+            <!-- Brand and toggle get grouped for better mobile display -->
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
+                        data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="<?php echo base_url('backoffice'); ?>"><i class="fa fa-home"></i></a>
+            </div>
+    
+            <!-- Collect the nav links, forms, and other content for toggling -->
+            <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+                <ul class="nav navbar-nav">
+                    <?php 
+                		$usus = $model->getSpecificData('users', array('id' => $session->logged_in->id));
+                		$datas = $model->searchdatasort(null,null, 'menubackoffice', null, null, 'MENU_PARENT="0"', 'MENU_ORDER', 'ASC');
+                		foreach($datas as $datas){
+                		    if(empty($datas->URL)){ ?>
+                		        <li class="dropdown">
+                                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
+                                       aria-expanded="false"><?= $datas->MENU_TITLE ?> <span class="caret"></span></a>
+                                    <ul class="dropdown-menu">
+                                        <?php 
+                                		    $anak = $model->searchdatasort(null,null, 'menubackoffice', null, null, 'MENU_PARENT="'.$datas->id.'"', 'MENU_ORDER', 'ASC'); 
+                                		    if(!empty($anak)){
+                                    		    foreach($anak as $anak){ 
+                                            		$datasa = $model->searchdatasort(null,null, 'users', null, null, 'FIND_IN_SET("'.$anak->id.'", "'.$usus->hak_akses.'") != "0"', 'id', 'ASC');
+                                            		if(!empty($datasa)){ ?>
+                                                        <li><a href="<?php echo base_url($anak->URL) ?>"><?= $anak->MENU_TITLE ?></a></li>
+                                            		<?php }
+                                    		    }
+                                		    }
+                                		?>
+                                    </ul>
+                                </li>
+                		    <?php }else{ 
+                		        $datasa = $model->searchdatasort(null,null, 'users', null, null, 'FIND_IN_SET("'.$datas->id.'", "'.$usus->hak_akses.'") != "0"', 'id', 'ASC');
+                        		if(!empty($datasa)){ ?>
+                                    <li><a href="<?php echo base_url($datas->URL) ?>"><?= $datas->MENU_TITLE ?></a></li>
+                        		<?php }
+                		    }
+                		}
+                    ?>
+                </ul>
+                <ul class="nav navbar-nav navbar-right">
+                    <li>
+                        <a class="technical-support" href="<?php echo base_url('technical_support') ?>">Tehcnical Support</a>
+                    </li>
+                    <li class="dropdown">
+                        <a class="dropdown-toggle" data-toggle="dropdown" href="#" id="directory">Account <span
+                                    class="caret"></span></a>
+                        <ul class="dropdown-menu" aria-labelledby="directory">
+                            <li><a tabindex="-1" href="<?php echo base_url('manage_users/edit/'.$session->logged_in->id) ?>">Edit Account</a></li>
+                            <?php 
+                                $datasa = $model->searchdatasort(null,null, 'users', null, null, 'FIND_IN_SET("20", "'.$usus->hak_akses.'") != "0"', 'id', 'ASC');
+                        		if(!empty($datasa)){ ?>
+                                    <li><a tabindex="-1" href="<?php echo base_url('manage_users') ?>">Manage User</a></li>
+                                <?php }
+                            ?>
+                            <li class="divider"></li>
+                            <li><a tabindex="-1" href="<?php echo base_url('backoffice/logout'); ?>">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div><!-- /.navbar-collapse -->
+        </div><!-- /.container-fluid -->
+    </nav>
+    <div class="theme-showcase container">
+    	<div style="font-weight:bold;color:#000000;height:20px;padding-top: -50px;">
+    		<MARQUEE  onmouseover="this.stop()" onMouseOut="this.start()" direction="left" scrollamount="5" width="100%">
+    			Yth. Bapak/Ibu, untuk melakukan PENGADUAN atau untuk permintaan INFORMASI teknis terkait pekerjaan silahkan menginventarisasi masalah terlebih dahulu  kemudian dibuat list permasalahan lalu sampaikan ke <a href="mailto:team@rumahmedia.com">team@rumahmedia.com</a> agar mudah ditangani oleh tim kami.
+    		</MARQUEE>
+    	</div> 
+	</div> 
+    <?= $this->renderSection('content') ?>
+    <hr>
+    <div id="notifications"><?php echo session()->getFlashData('msg'); ?></div> 
+    <style>
+        #notifications {
+        cursor: pointer;
+        position: fixed;
+        right: 0px;
+        z-index: 9999;
+        bottom: 0px;
+        margin-bottom: 22px;
+        margin-right: 15px;
+        min-width: 300px; 
+        max-width: 800px;  
+    }
+    </style>
+    <style>
+        div .errors > ul{
+            padding: unset;
+            margin: unset;
+            list-style: none;
+        }
+        div .errors > ul > li{
+            color: #b94a48;
+            background-color: #f2dede;
+            border-color: #eed3d7;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+    </style>
+    <script>   
+        $('#notifications').slideDown('slow').delay(3000).slideUp('slow');
+    </script>
+</body>
+</html>
